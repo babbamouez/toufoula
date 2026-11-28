@@ -21,6 +21,12 @@ const usersDB = {
         state: "تونس", 
         name: "المندوبية الجهوية بتونس" 
     },
+        "Mahdia": { 
+        password: "333", 
+        role: "regional", 
+        state: "المهدية", 
+        name: "المندوبية الجهوية بالمهدية" 
+    },
     "monastir": { 
         password: "222", 
         role: "regional", 
