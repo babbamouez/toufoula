@@ -293,11 +293,16 @@
 
     <!-- نافذة الرسوم البيانية التفاعلية المستقلة -->
     <div class="modal fade" id="chartsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" id="chartsModalDialog">
             <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header text-white border-0" style="background-color: #6610f2;">
+                <div class="modal-header text-white border-0 d-flex justify-content-between align-items-center" style="background-color: #6610f2;">
                     <h5 class="modal-title fw-bold text-white"><i class="fas fa-chart-line me-2"></i>الرسوم البيانية التفاعلية</h5>
-                    <button type="button" class="btn-close btn-close-white ms-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" id="toggleChartsFullscreenBtn" class="btn btn-sm btn-outline-light fw-bold rounded-pill px-3" onclick="toggleChartsFullscreen()" title="ملء الشاشة">
+                            <i class="fas fa-expand ms-1"></i><span>ملء الشاشة</span>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
                 </div>
                 <div class="modal-body p-4 bg-light">
                     <p id="chartsActiveFiltersBanner" class="text-center text-secondary fw-bold mb-4 bg-white py-2 px-3 rounded-pill shadow-sm border"></p>
@@ -573,11 +578,34 @@
         // تشغيل الجلب الآلي بمجرد تحميل الصفحة
         window.addEventListener('DOMContentLoaded', fetchExcelData);
 
-        // --- دوال نافذة الرسوم البيانية ---
+        // --- دوال نافذة الرسوم البيانية (مع دعم ملء الشاشة) ---
         function openChartsModal() { chartsModalInstance.show(); }
         document.getElementById('chartsModal').addEventListener('shown.bs.modal', function () {
             updateInteractiveCharts();
         });
+
+        function toggleChartsFullscreen() {
+            const dialog = document.getElementById('chartsModalDialog');
+            const btn = document.getElementById('toggleChartsFullscreenBtn');
+            const isFullscreen = dialog.classList.toggle('modal-fullscreen');
+            
+            if (isFullscreen) {
+                dialog.classList.remove('modal-xl', 'modal-dialog-centered');
+                btn.innerHTML = '<i class="fas fa-compress ms-1"></i><span>تصغير</span>';
+                btn.title = 'تصغير النافذة';
+            } else {
+                dialog.classList.add('modal-xl', 'modal-dialog-centered');
+                btn.innerHTML = '<i class="fas fa-expand ms-1"></i><span>ملء الشاشة</span>';
+                btn.title = 'ملء الشاشة';
+            }
+            
+            setTimeout(() => {
+                if (chartInstType) chartInstType.resize();
+                if (chartInstStatus) chartInstStatus.resize();
+                if (chartInstInstitutionsState) chartInstInstitutionsState.resize();
+                if (chartInstChildrenState) chartInstChildrenState.resize();
+            }, 200);
+        }
 
         // --- دوال الخريطة المحدّثة (مع دعم Marker Clustering وتصفية الإحداثيات وملء الشاشة) ---
         function initMap() {
