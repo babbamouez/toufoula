@@ -186,7 +186,9 @@
                         <select id="visitFilter" class="form-select bg-light border-success">
                             <option value="">الكل</option>
                             <option value="recent">تمت زيارتها حديثاً (أقل من سنة)</option>
-                            <option value="old">تجاوزت سنة دون زيارة</option>
+                            <option value="between_1_2">تمت زيارتها (بين سنة وسنتين)</option>
+                            <option value="between_2_3">تمت زيارتها (بين سنتين وثلاث)</option>
+                            <option value="over_3">تجاوزت ثلاث سنوات دون زيارة</option>
                             <option value="none">لم تُسجّل زيارة</option>
                         </select>
                     </div>
@@ -527,7 +529,9 @@
                             item._visitFormatted = visitDate.toLocaleDateString('ar-TN');
                             
                             if(diffDays <= 365) item._visitStatus = 'recent';
-                            else item._visitStatus = 'old';
+                            else if(diffDays <= 730) item._visitStatus = 'between_1_2';
+                            else if(diffDays <= 1095) item._visitStatus = 'between_2_3';
+                            else item._visitStatus = 'over_3';
                         }
 
                         let childKey = Object.keys(item).find(k => {
@@ -1353,8 +1357,12 @@
                 let visitBadgeHtml = '';
                 if (item._visitStatus === 'recent') {
                     visitBadgeHtml = `<span class="badge bg-success badge-status"><i class="fas fa-check-circle ms-1"></i>زيارة: ${item._visitFormatted}</span>`;
-                } else if (item._visitStatus === 'old') {
-                    visitBadgeHtml = `<span class="badge bg-danger badge-status"><i class="fas fa-exclamation-triangle ms-1"></i>قديمة: ${item._visitFormatted}</span>`;
+                } else if (item._visitStatus === 'between_1_2') {
+                    visitBadgeHtml = `<span class="badge bg-info text-dark badge-status"><i class="fas fa-clock ms-1"></i>بين سنة وسنتين: ${item._visitFormatted}</span>`;
+                } else if (item._visitStatus === 'between_2_3') {
+                    visitBadgeHtml = `<span class="badge bg-warning text-dark badge-status"><i class="fas fa-history ms-1"></i>بين سنتين و3: ${item._visitFormatted}</span>`;
+                } else if (item._visitStatus === 'over_3') {
+                    visitBadgeHtml = `<span class="badge bg-danger badge-status"><i class="fas fa-exclamation-triangle ms-1"></i>أكثر من 3 سنوات: ${item._visitFormatted}</span>`;
                 } else {
                     visitBadgeHtml = `<span class="badge bg-secondary badge-status"><i class="fas fa-minus-circle ms-1"></i>دون زيارة</span>`;
                 }
